@@ -6,11 +6,12 @@
     - title: 生产力
       description: 提升自己生产效率的硬件设备
       equipment_list:
-        - name: ROG 幻14 2022
-          specification: R7 6800SH RX6700S 24G / 1TB
-          description: 小巧的14寸性能本，到现在也十分够用。音质清脆通透，是我工作学习的好帮手
-          image: https://picx.zhimg.com/70/v2-5658ff6be78c4cce784bab790945132d_1440w.avis?source=172ae18b&biz_taghttps://consumer.huawei.com/hk/offer/huawei-tablets/matepad-11-5-s-
-          link: https://rog.asus.com.cn/
+        # ROG 幻14 条目暂时下线：原 image 链接损坏（两个 URL 被拼接到一起），拿到有效图片地址后恢复本条目
+        # - name: ROG 幻14 2022
+        #   specification: R7 6800SH RX6700S 24G / 1TB
+        #   description: 小巧的14寸性能本，到现在也十分够用。音质清脆通透，是我工作学习的好帮手
+        #   image: https://picx.zhimg.com/70/v2-5658ff6be78c4cce784bab790945132d_1440w.avis?source=172ae18b&biz_taghttps://consumer.huawei.com/hk/offer/huawei-tablets/matepad-11-5-s-
+        #   link: https://rog.asus.com.cn/
         - name: 华为MatePad 11.5s
           specification: 深空灰 / 128G
           description: 打完华为ICT的奖品 虽然性能一般 不过屏幕素质很高，看番很爽
