@@ -7,3 +7,10 @@ node_modules/
 public/
 .deploy*/
 _multiconfig.yml
+
+# 凭据与本地配置（真实配置位于仓库外的 ~/.blog/）
+.blog/
+blog.config.json
+*.secret.json
+.env
+tools/*.local.*

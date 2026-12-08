@@ -1,0 +1,59 @@
+{
+  "_comment": "博客 CLI 配置模板。复制到 ~/.blog/config.json 后填入真实凭据；该文件位于仓库外，永远不要提交进 git。",
+  "provider": "lsky",
+  "allowBranch": "main",
+  "linkFormat": "markdown",
+  "editor": {
+    "command": "code",
+    "args": [
+      "{file}"
+    ],
+    "_comment_typora": "Typora 写法：command 用 \"Typora\"（或完整路径），args 保持 [\"{file}\"]"
+  },
+  "providers": {
+    "lsky": {
+      "_comment": "通用 Token/multipart 适配器，改 endpoint/token/三个字段即可兼容多家图床，预设见 _presets",
+      "endpoint": "https://img.example.com/api/v1/upload",
+      "token": "",
+      "fileField": "file",
+      "authHeader": "Authorization",
+      "authScheme": "Bearer",
+      "urlJsonPath": "data.url",
+      "formFields": {}
+    },
+    "s3": {
+      "_comment": "S3 SigV4 适配器，实测目标 Cloudflare R2；腾讯云 COS 改 endpoint 即可同协议使用",
+      "endpoint": "https://your-account-id.r2.cloudflarestorage.com",
+      "region": "auto",
+      "bucket": "blog-img",
+      "accessKeyId": "",
+      "secretAccessKey": "",
+      "publicBaseUrl": "https://cdn.example.com",
+      "keyPrefix": ""
+    }
+  },
+  "_presets": {
+    "_comment": "以下为常见图床的参数对照，按所选服务替换 lsky 配置块中的对应字段",
+    "lsky_pro": {
+      "endpoint": "https://你的兰空站点/api/v1/upload",
+      "fileField": "file",
+      "authHeader": "Authorization",
+      "authScheme": "Bearer",
+      "urlJsonPath": "data.url"
+    },
+    "smms": {
+      "endpoint": "https://sm.ms/api/v2/upload",
+      "fileField": "smfile",
+      "authHeader": "Authorization",
+      "authScheme": "",
+      "urlJsonPath": "data.url"
+    },
+    "chevereto": {
+      "endpoint": "https://你的Chevereto站点/api/1/upload",
+      "fileField": "source",
+      "authHeader": "X-API-Key",
+      "authScheme": "",
+      "urlJsonPath": "image.url"
+    }
+  }
+}
