@@ -66,12 +66,15 @@ blog doctor
 ```
 tools/blog.ps1                   单文件 CLI（全部日常操作）
 tools/blog.config.example.json   图床/编辑器配置模板（无真实凭据）
+deploy/remote-deploy.sh          VPS 端原子部署脚本（版本切换/回滚）
 scaffolds/                       Hexo 文章模板
 source/_posts/                   文章（平铺 Markdown）
 source/_data/                    追番缓存、装备等站点数据
 source/img/                      头像、背景等站点素材（非文章图床）
 themes/anzhiyu/                  主题（vendored，勿手改）
-.github/workflows/deploy.yml     构建与 VPS 部署流水线
+.github/workflows/deploy.yml     构建与 VPS 部署流水线（push 触发）
+.github/workflows/bangumi.yml    追番数据定时刷新
 ```
 
-AI 协作者请先读 [AGENTS.md](AGENTS.md)。
+- 完整流程、故障处理与灾难恢复：[RUNBOOK.md](RUNBOOK.md)
+- AI 协作者请先读 [AGENTS.md](AGENTS.md)。
