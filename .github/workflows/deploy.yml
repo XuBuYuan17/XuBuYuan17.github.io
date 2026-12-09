@@ -1,23 +1,31 @@
 name: Build and Deploy
 
+# 只保留 push / 手动触发；不含 schedule，不受 60 天休眠自动禁用影响
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '0 */6 * * *'
   workflow_dispatch:
 
+# 排队不取消：正在部署的版本必须跑完，避免半成品状态
 concurrency:
   group: deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      SITE_ROOT: /opt/1panel/www/sites/blog/index
     steps:
-      - uses: actions/checkout@v4
+      # action 全部 pin 到 commit SHA，杜绝浮动 tag 破坏性变更
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: 'npm'
@@ -25,19 +33,41 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Clean hexo cache
-        run: npx hexo clean
-
       - name: Build hexo
-        run: npx hexo generate
+        run: npx hexo clean && npx hexo generate
 
-      - name: Deploy to VPS
-        uses: easingthemes/ssh-deploy@v6
+      - name: Package release
+        run: tar czf release.tar.gz -C public .
+
+      - name: Setup SSH agent
+        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
         with:
-          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
-          REMOTE_HOST: ${{ secrets.VPS_HOST }}
-          REMOTE_USER: ${{ secrets.VPS_USER }}
-          REMOTE_PORT: 22
-          SOURCE: "public/"
-          TARGET: "/opt/1panel/www/sites/blog/index/public/"
-          ARGS: "-rlgoDzvc -i --delete"
+          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
+
+      - name: Trust VPS host key
+        run: |
+          # 不再使用 StrictHostKeyChecking=no：keyscan 失败即中止部署
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keyscan -p 22 -H "$VPS_HOST" > /tmp/hostkey 2>/dev/null
+          test -s /tmp/hostkey
+          cat /tmp/hostkey >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          ssh -p 22 "$VPS_USER@$VPS_HOST" 'echo SSH-OK'
+
+      - name: Upload package and deploy script
+        run: |
+          scp -P 22 release.tar.gz "$VPS_USER@$VPS_HOST:~/release.tar.gz"
+          scp -P 22 deploy/remote-deploy.sh "$VPS_USER@$VPS_HOST:~/remote-deploy.sh"
+
+      - name: Atomic deploy with health check
+        run: |
+          ssh -p 22 "$VPS_USER@$VPS_HOST" \
+            "BLOG_SITE_ROOT='$SITE_ROOT' \
+             BLOG_HEALTH_URL='https://blog.xubuyuan.top/' \
+             BLOG_HEALTH_RESOLVE='blog.xubuyuan.top:443:127.0.0.1' \
+             bash ~/remote-deploy.sh deploy ~/release.tar.gz"
+
+      - name: External access verification
+        run: |
+          # runner 侧公网验证；失败只告警不回滚（远程健康检查已兜底）
+          curl -fsS --retry 3 --max-time 15 -o /dev/null https://blog.xubuyuan.top/

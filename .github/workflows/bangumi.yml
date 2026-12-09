@@ -1,0 +1,55 @@
+name: Bangumi Data
+
+# 独立于部署工作流：即使本工作流被 60 天休眠规则禁用，文章发布完全不受影响
+on:
+  schedule:
+    # 一天两次，避开整点（GitHub cron 为 UTC，北京时间 11:17 / 23:17）
+    - cron: '17 3,15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # 提交 bangumis.json
+  actions: write    # 显式 dispatch 部署工作流（GITHUB_TOKEN 限制的例外条款）
+
+concurrency:
+  group: bangumi
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Update bangumi cache
+        # B 站 API 失败时插件回退 source/_data/bangumis.json 缓存，不让任务失败
+        run: npx hexo bangumi -u || echo "更新失败，保留现有缓存"
+
+      - name: Commit and push when changed
+        run: |
+          if [ -z "$(git status --porcelain source/_data/bangumis.json)" ]; then
+            echo "追番数据无变化，跳过"
+            echo "SKIP=true" >> "$GITHUB_ENV"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add source/_data/bangumis.json
+            git commit -m "chore: 更新追番数据"
+            git push
+          fi
+
+      # 关键：GITHUB_TOKEN 发起的 push 不会触发 push 事件，
+      # 但 workflow_dispatch 是官方文档明确的例外，用它显式触发部署
+      - name: Trigger deployment
+        if: env.SKIP != 'true'
+        run: gh workflow run "Build and Deploy" --ref main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
