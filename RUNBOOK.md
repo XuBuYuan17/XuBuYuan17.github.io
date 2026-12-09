@@ -310,8 +310,8 @@ BLOG_SITE_ROOT=/opt/1panel/www/sites/blog/index bash ~/remote-deploy.sh rollback
 
 ```text
 /opt/1panel/www/sites/blog/index/
-├── releases/                  全部历史版本，默认保留最近 5 个（BLOG_KEEP 可调）
-│   ├── legacy-20261209/       迁移时固化的旧站，永久兜底
+├── releases/                  历史版本；current 永不清理，其余保留最近 5 个（BLOG_KEEP 可调）
+│   ├── legacy-20261209/       迁移时固化的旧站，迁移期兜底，稳定后会随轮转被自动清理
 │   └── <时间戳>-<随机>/
 ├── current -> releases/...    相对符号链接（必须相对，容器双路径挂载才能解析）
 ├── .deploy.lock               flock 锁文件，正常文件，勿手删
@@ -335,7 +335,8 @@ MIGRATION.md                    本次迁移记录，稳定后可删
 
 ### 11.3 容量
 
-单个 release 约 12MB，5 个版本约 60MB，VPS 系统盘 30G 无压力。
+单个 release 约 12MB。清理规则：current 指向的版本永不删除，其余按时间倒序保留最近
+`BLOG_KEEP`（默认 5）个，稳态总量约 6 个版本、70MB 上下，VPS 系统盘 30G 无压力。
 
 ---
 
