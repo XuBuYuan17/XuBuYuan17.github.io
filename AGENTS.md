@@ -4,8 +4,8 @@
 
 ## 1. 项目与发布模型
 
-- Hexo 8 静态博客，主题 anzhiyu 以普通文件存放在 `themes/anzhiyu/`（vendored，非 submodule）。
-- 发布链路：`git push origin main` → GitHub Actions（`.github/workflows/deploy.yml`）→ `hexo generate` → rsync 推送到自建 VPS 的 openresty 站点目录。
+- Hexo 8 静态博客，主题 chan（基于 fork 定制）以普通文件存放在 `themes/chan/`（vendored，非 submodule）。
+- 发布链路：`git push origin main` → GitHub Actions（`.github/workflows/deploy.yml`）→ `hexo generate` → GitHub Pages；对外由 EdgeOne 加速域名 `blog.xubuyuan.top` 访问。
 - **push 到 main 即生产发布，没有撤销窗口。** AI 不得自行 push、不得修改 workflow、不得尝试任何本地部署动作。
 - 本地 `_config.yml` 的 `deploy.type` 为空，`hexo deploy` 是空操作，不要启用它。
 
@@ -44,9 +44,9 @@
 
 ## 5. 修改边界（白名单制）
 
-- 允许直接修改：`source/_posts/` 中的新文章、`source/about/`、`source/_data/` 数据文件、根级文档（`README.md`、`AGENTS.md`）、`tools/` 下的 CLI。
+- 允许直接修改：`source/_posts/` 中的新文章、`source/about/`、`source/subscribe/`、`source/_data/` 数据文件、根级文档（`README.md`、`AGENTS.md`、`RUNBOOK.md`）、`tools/` 下的 CLI。
 - 不要新建仓库根 `scripts/` 目录：Hexo 会自动加载其中的文件作为插件，CLI 刻意放在 `tools/` 避开该约定。
-- 除非用户明确点名，禁止修改：`themes/` 整个目录、`_config.yml`、`_config.anzhiyu.yml`、`.github/`、`package.json` 与 `package-lock.json`、历史文章的 front-matter。
+- 除非用户明确点名，禁止修改：`themes/` 整个目录、`_config.yml`、`.github/`、`package.json` 与 `package-lock.json`、历史文章的 front-matter。
 - 不做无关重构；不新增 npm 依赖；不引入数据库、常驻进程或 Web 管理系统。
 - 历史文章正文（含其中对旧工作流的叙述）只改正事实性错误，且需用户确认。
 
@@ -59,7 +59,7 @@
 
 ## 7. 验证要求
 
-- 内容或配置改动后，以 `npx hexo clean; npx hexo generate` 退出码 0 为准；检查 `public/` 产物（文章 HTML 数、`search.xml`、`bangumi/index.html`）。
+- 内容或配置改动后，以 `npx hexo clean; npx hexo generate` 退出码 0 为准；检查 `public/` 产物（文章 HTML 数、`search.xml`、`bangumi/index.html`、`subscribe/index.html`、`rss.xml`、`atom.xml`）。
 - **不许把 push 当验证。** 本地构建不过的内容不得进入提交。
 - CLI 改动后按 `README.md` 的命令清单做手工验证，上传类测试默认 `-DryRun`。
 

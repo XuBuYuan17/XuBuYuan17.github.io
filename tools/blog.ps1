@@ -4,7 +4,7 @@
     青鸢之亭 Hexo 博客轻量化 CLI
 .DESCRIPTION
     单文件命令行工具，收口文章写作、本地预览、图床上传与发布。
-    发布模型：本地 commit + push main，由 GitHub Actions 构建并 rsync 到 VPS。
+    发布模型：本地 commit + push main，由 GitHub Actions 构建并发布到 GitHub Pages（EdgeOne 加速）。
 .LINK
     仓库内 AGENTS.md / README.md
 #>
