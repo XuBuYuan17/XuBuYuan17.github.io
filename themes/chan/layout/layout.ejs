@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="<%= config.language || 'zh-CN' %>" data-theme="<%= theme.default_theme || 'light' %>"<% if ((theme.sidebar_position || 'right') !== 'left') { %> class="sidebar-right"<% } %>>
+<head>
+  <script>
+    (function () {
+      try {
+        var storedTheme = localStorage.getItem('chan-theme');
+        if (storedTheme) document.documentElement.setAttribute('data-theme', storedTheme);
+        if (localStorage.getItem('chan-sidebar-collapsed') === '1') {
+          document.documentElement.classList.add('sidebar-collapsed');
+        }
+        var storedFont = localStorage.getItem('chan-font');
+        if (storedFont === 'sm' || storedFont === 'lg') {
+          document.documentElement.setAttribute('data-font', storedFont);
+        }
+      } catch (e) {}
+
+      (function () {
+        var skipIntro = false;
+        try {
+          var navType = '';
+          if (window.performance && performance.getEntriesByType) {
+            var navEntries = performance.getEntriesByType('navigation');
+            if (navEntries && navEntries.length) navType = navEntries[0].type;
+          }
+          if (!navType && window.performance && performance.navigation) {
+            var legacyType = performance.navigation.type;
+            navType = legacyType === 1 ? 'reload' : (legacyType === 2 ? 'back_forward' : 'navigate');
+          }
+
+          var internalFlag = false;
+          try {
+            internalFlag = sessionStorage.getItem('chan-internal-nav') === '1';
+            if (internalFlag) sessionStorage.removeItem('chan-internal-nav');
+          } catch (e) {}
+
+          if (navType === 'reload') {
+            skipIntro = false;
+          } else if (navType === 'back_forward') {
+            skipIntro = true;
+          } else if (internalFlag) {
+            skipIntro = true;
+          }
+        } catch (e) {
+          skipIntro = false;
+        }
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          skipIntro = true;
+        }
+        if (!skipIntro) document.documentElement.classList.add('intro-pending');
+      })();
+    })();
+  </script>
+  <%- partial('_partials/head') %>
+</head>
+<body<% if (is_home()) { %> class="is-home"<% } %>>
+  <% if (theme.avatar) { %>
+    <button class="avatar-fab" type="button" aria-label="收起侧栏" aria-expanded="true" title="点击头像收起侧栏">
+      <img src="<%- url_for(theme.avatar) %>" alt="">
+    </button>
+  <% } %>
+  <%- partial('_partials/mobile-header', {}, {cache: true}) %>
+  <div class="main-container">
+    <%- partial('_partials/sidebar', {}, {cache: true}) %>
+    <div class="main-content">
+      <%- partial('_partials/top-tools') %>
+      <div class="main-content-inner"<% if (theme.maxContentWidth) { %> style="max-width: <%= theme.maxContentWidth %>"<% } %>>
+        <div class="page-content<%= is_home() ? ' home-page' : '' %>" data-path="<%= page.path || '' %>">
+          <%- body %>
+        </div>
+        <%- partial('_partials/footer', {}, {cache: true}) %>
+      </div>
+    </div>
+  </div>
+  <% if (is_post()) { %>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"><span></span></div>
+    <button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部" title="回到顶部">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+    <div class="article-lightbox" id="article-lightbox" hidden aria-hidden="true">
+      <div class="article-lightbox-backdrop" data-close></div>
+      <button class="article-lightbox-close" type="button" aria-label="关闭图片预览" data-close>×</button>
+      <figure class="article-lightbox-figure">
+        <img src="" alt="">
+        <figcaption></figcaption>
+      </figure>
+    </div>
+  <% } %>
+  <div class="site-intro" aria-hidden="true">
+    <div class="intro-ed-frame"></div>
+    <div class="intro-ed-column"></div>
+    <div class="intro-ed-top">
+      <span>QINGYUAN PAVILION</span>
+      <span>PERSONAL BLOG / NOTES &amp; ESSAYS</span>
+    </div>
+    <div class="intro-ed-main">
+      <div class="intro-ed-mask">
+        <div class="intro-ed-title"><%= config.title %></div>
+      </div>
+      <div class="intro-ed-rule"></div>
+      <div class="intro-ed-mask">
+        <div class="intro-ed-desc"><%= config.description %></div>
+      </div>
+      <div class="intro-ed-meta">技术笔记 · 工具心得 · 日常随想</div>
+    </div>
+    <div class="intro-ed-bottom">
+      <span><%= config.title %></span>
+      <span>PERSONAL NOTES &amp; ESSAYS</span>
+    </div>
+  </div>
+  <%- partial('_partials/scripts', {}, {cache: true}) %>
+</body>
+</html>

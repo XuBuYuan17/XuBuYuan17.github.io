@@ -1,0 +1,81 @@
+<%
+  var posts = page.posts.toArray();
+  var groups = {};
+  posts.forEach(function (post) {
+    var year = post.date.year();
+    if (!groups[year]) groups[year] = [];
+    groups[year].push(post);
+  });
+  var years = Object.keys(groups).sort();
+
+  var allYears = [];
+  site.posts.toArray().forEach(function (post) {
+    var y = post.date.year();
+    if (allYears.indexOf(y) === -1) allYears.push(y);
+  });
+  allYears.sort().reverse();
+
+  var heading = page.month
+    ? page.year + ' 年 ' + Number(page.month) + ' 月'
+    : (page.year ? page.year + ' 年' : (page.title || __('archive')));
+%>
+<div class="index-page archive-page">
+  <header class="page-header index-header">
+    <div class="eyebrow">CHRONICLE</div>
+    <h1><%= heading %></h1>
+    <p class="page-meta">
+      共 <%= posts.length %> 篇<% if (years.length > 1) { %> · <%= years.length %> 个年份<% } %>
+    </p>
+    <% if (!page.year && allYears.length) { %>
+      <div class="archive-years-nav">
+        <span>按年浏览</span>
+        <% allYears.forEach(function (y) { %>
+          <a href="<%- url_for('archives/' + y + '/') %>"><%= y %></a>
+        <% }); %>
+      </div>
+    <% } %>
+  </header>
+
+  <% if (!posts.length) { %>
+    <p class="empty-tip">还没有文章。</p>
+  <% } else { %>
+    <div class="timeline-toolbar">
+      <span class="timeline-hint">左右滑动或拖拽浏览全部文章</span>
+      <div class="timeline-controls">
+        <button class="timeline-arrow" data-dir="-1" type="button" aria-label="查看更早的文章" title="更早">←</button>
+        <button class="timeline-arrow" data-dir="1" type="button" aria-label="查看更新的文章" title="更新">→</button>
+      </div>
+    </div>
+
+    <div class="timeline-scroll" tabindex="0" aria-label="文章时间线">
+      <div class="timeline-track">
+        <% years.forEach(function (year) { %>
+          <% var items = groups[year]; %>
+          <% if (!page.year) { %>
+            <div class="timeline-year">
+              <a class="timeline-year-label" href="<%- url_for('archives/' + year + '/') %>">
+                <span class="timeline-year-num"><%= year %></span>
+                <span class="timeline-year-count"><%= items.length %> 篇</span>
+              </a>
+            </div>
+          <% } %>
+          <% items.forEach(function (post, idx) { %>
+            <article class="timeline-node <%= idx % 2 === 0 ? 'up' : 'down' %>">
+              <div class="timeline-content">
+                <a class="timeline-link" href="<%- url_for(post.path) %>">
+                  <div class="timeline-meta">
+                    <time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'MM-DD') %></time>
+                    <% if (post.categories && post.categories.length) { %>
+                      <span class="timeline-cat"><%= post.categories.first().name %></span>
+                    <% } %>
+                  </div>
+                  <div class="timeline-title"><%= post.title %></div>
+                </a>
+              </div>
+            </article>
+          <% }); %>
+        <% }); %>
+      </div>
+    </div>
+  <% } %>
+</div>

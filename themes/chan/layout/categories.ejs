@@ -1,0 +1,28 @@
+<%
+  var cats = site.categories.toArray().sort(function (a, b) {
+    return b.length - a.length || a.name.localeCompare(b.name);
+  });
+%>
+<div class="index-page categories-page">
+  <header class="page-header index-header">
+    <div class="eyebrow">INDEX</div>
+    <h1><%= page.title || __('category') %></h1>
+    <p class="page-meta">共 <%= cats.length %> 个分类 · <%= site.posts.length %> 篇文章</p>
+  </header>
+
+  <% if (!cats.length) { %>
+    <p class="empty-tip">还没有分类。</p>
+  <% } else { %>
+    <ol class="category-index">
+      <% cats.forEach(function (cat, i) { %>
+        <li class="category-index-item">
+          <a href="<%- url_for(cat.path) %>">
+            <span class="index-num"><%= String(i + 1).padStart(2, '0') %></span>
+            <span class="index-name"><%= cat.name %></span>
+            <span class="index-count"><%= cat.length %> 篇</span>
+          </a>
+        </li>
+      <% }); %>
+    </ol>
+  <% } %>
+</div>

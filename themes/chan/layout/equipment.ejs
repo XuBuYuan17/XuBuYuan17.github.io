@@ -1,0 +1,80 @@
+<%
+  var groups = site.data.equipment || [];
+  var totalItems = 0;
+  groups.forEach(function (group) {
+    (group.good_things || []).forEach(function (category) {
+      totalItems += (category.equipment_list || []).length;
+    });
+  });
+%>
+<header class="page-header index-header">
+  <div class="eyebrow">EQUIPMENT</div>
+  <h1><%= page.title || '装备' %></h1>
+  <p class="page-meta">共 <%= totalItems %> 件设备 · 日常使用与历史记录</p>
+</header>
+
+<% if (!groups.length) { %>
+  <p class="empty-tip">暂无装备数据。</p>
+<% } %>
+
+<% groups.forEach(function (group) { %>
+  <%
+    var groupItems = 0;
+    (group.good_things || []).forEach(function (category) {
+      groupItems += (category.equipment_list || []).length;
+    });
+  %>
+  <section class="equipment-group">
+    <div class="equipment-banner"<% if (group.top_background) { %> style="background-image: url('<%= group.top_background %>')"<% } %>>
+      <div class="equipment-banner-inner">
+        <div class="tips"><%= group.class_name %></div>
+        <h2 class="title"><%= group.description %></h2>
+        <% if (group.tip) { %><p class="desc"><%= group.tip %></p><% } %>
+      </div>
+      <div class="equipment-banner-count"><%= groupItems %> 件设备</div>
+    </div>
+    <div class="equipment-body">
+      <% (group.good_things || []).forEach(function (category, ci) { %>
+        <h3 class="equipment-category">
+          <span class="equipment-cat-no"><%= String(ci + 1).padStart(2, '0') %></span>
+          <span class="equipment-cat-name"><%= category.title %></span>
+          <small><%= category.description %> · <%= (category.equipment_list || []).length %> 件</small>
+        </h3>
+        <div class="equipment-cards">
+          <% (category.equipment_list || []).forEach(function (item, ii) { %>
+            <article class="equipment-card">
+              <button class="cover" type="button" data-lightbox data-title="<%= item.name %>" aria-label="查看 <%= item.name %> 大图">
+                <span class="equipment-no"><%= String(ii + 1).padStart(2, '0') %></span>
+                <img src="<%= item.image %>" alt="<%= item.name %>" loading="lazy" referrerpolicy="no-referrer" data-title="<%= item.name %>">
+                <span class="equipment-zoom" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+                </span>
+              </button>
+              <div class="info">
+                <div class="name"><%= item.name %></div>
+                <div class="spec-chips">
+                  <% (item.specification || '').split(/\s*\/\s*/).forEach(function (spec) { %>
+                    <span class="spec-chip"><%= spec %></span>
+                  <% }); %>
+                </div>
+                <div class="desc"><%= item.description %></div>
+                <% if (item.link) { %>
+                  <a class="link" href="<%= item.link %>" target="_blank" rel="noopener noreferrer">查看详情 <span>↗</span></a>
+                <% } %>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+<% }); %>
+
+<div class="equipment-lightbox" id="equipment-lightbox" hidden aria-hidden="true">
+  <div class="equipment-lightbox-backdrop" data-close></div>
+  <button class="equipment-lightbox-close" type="button" aria-label="关闭图片预览" data-close>×</button>
+  <figure class="equipment-lightbox-figure">
+    <img src="" alt="">
+    <figcaption></figcaption>
+  </figure>
+</div>

@@ -1,0 +1,32 @@
+<%
+  var tags = site.tags.toArray().sort(function (a, b) {
+    return b.length - a.length || a.name.localeCompare(b.name);
+  });
+  var counts = tags.map(function (t) { return t.length; });
+  var maxCount = counts.length ? Math.max.apply(null, counts) : 1;
+  var minCount = counts.length ? Math.min.apply(null, counts) : 1;
+  function tagSize(n) {
+    if (maxCount === minCount) return 22;
+    var ratio = Math.sqrt((n - minCount) / (maxCount - minCount));
+    return Math.round(15 + ratio * 15);
+  }
+%>
+<div class="index-page tags-page">
+  <header class="page-header index-header">
+    <div class="eyebrow">TAGS</div>
+    <h1><%= page.title || __('tag') %></h1>
+    <p class="page-meta">共 <%= tags.length %> 个标签 · <%= site.posts.length %> 篇文章</p>
+  </header>
+
+  <% if (!tags.length) { %>
+    <p class="empty-tip">还没有标签。</p>
+  <% } else { %>
+    <div class="tag-cloud">
+      <% tags.forEach(function (tag) { %>
+        <a class="tag-cloud-item" href="<%- url_for(tag.path) %>" style="font-size: <%= tagSize(tag.length) %>px">
+          <span class="tag-hash">#</span><%= tag.name %><sup class="tag-count"><%= tag.length %></sup>
+        </a>
+      <% }); %>
+    </div>
+  <% } %>
+</div>

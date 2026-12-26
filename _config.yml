@@ -90,7 +90,11 @@ pagination_dir: page
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: anzhiyu
+theme: chan
+
+# 归档页使用横向时间线，取消分页
+archive_generator:
+  per_page: 0
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment

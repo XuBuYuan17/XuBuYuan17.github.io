@@ -1,0 +1,69 @@
+<div class="sidebar">
+  <div class="header">
+    <div class="brand-row">
+      <% if (theme.avatar) { %>
+        <div class="avatar">
+          <button class="avatar-toggle" type="button" aria-label="收起侧栏" title="点击头像收起侧栏">
+            <img src="<%- url_for(theme.avatar) %>" alt="<%= config.author || config.title %>">
+          </button>
+        </div>
+      <% } %>
+      <div class="brand-text">
+        <h1 class="title"><a href="<%- url_for('/') %>"><%= config.title %></a></h1>
+        <% if (config.subtitle) { %>
+          <p class="subtitle"><%= config.subtitle %></p>
+        <% } %>
+      </div>
+    </div>
+    <div class="bio">
+      <% if (config.description) { %>
+        <div class="description"><%= config.description %></div>
+      <% } %>
+      <% if (config.author) { %>
+        <div class="author"><%= config.author %></div>
+      <% } %>
+    </div>
+  </div>
+  <div class="body">
+    <% if (theme.nav && theme.nav.length) { %>
+      <% theme.nav.forEach(function(list) { %>
+        <ul class="nav">
+          <% list.forEach(function(item){ %>
+            <% if (item === 'categories') { %>
+              <li>
+                <div class="nav-row">
+                  <a href="<%- url_for('categories/') %>"><%- __('category') %></a>
+                  <button class="nav-toggle" type="button" aria-label="展开分类列表" aria-expanded="false" title="展开分类列表"></button>
+                </div>
+                <%- list_categories({depth: -1, show_count: true}) %>
+              </li>
+            <% } else if (item === 'tags') { %>
+              <li>
+                <div class="nav-row">
+                  <a href="<%- url_for('tags/') %>"><%- __('tag') %></a>
+                  <button class="nav-toggle" type="button" aria-label="展开标签列表" aria-expanded="false" title="展开标签列表"></button>
+                </div>
+                <%- list_tags({show_count: true}) %>
+              </li>
+            <% } else if (item === 'archives') { %>
+              <li>
+                <div class="nav-row">
+                  <a href="<%- url_for('archives/') %>"><%- __('archive') %></a>
+                  <button class="nav-toggle" type="button" aria-label="展开归档列表" aria-expanded="false" title="展开归档列表"></button>
+                </div>
+                <%- list_archives({type: 'yearly', show_count: true}) %>
+              </li>
+            <% } else { %>
+              <li>
+                <%- link_to(url_for(item.url), item.name, {external: item.url.indexOf('http') === 0}) %>
+              </li>
+            <% } %>
+          <% }) %>
+        </ul>
+      <% }); %>
+    <% } %>
+  </div>
+  <div class="sidebar-footer">
+    © <%= new Date().getFullYear() %> <%= config.title %>
+  </div>
+</div>

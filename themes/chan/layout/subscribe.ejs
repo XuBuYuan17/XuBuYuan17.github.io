@@ -1,0 +1,63 @@
+<%
+  var feedBase = (config.url || '').replace(/\/+$/, '');
+  var rssUrl = feedBase + '/rss.xml';
+  var atomUrl = feedBase + '/atom.xml';
+  var recentPosts = site.posts.toArray().sort(function (a, b) {
+    return b.date - a.date;
+  }).slice(0, 5);
+%>
+<header class="page-header index-header">
+  <div class="eyebrow">SUBSCRIBE</div>
+  <h1><%= page.title || '订阅' %></h1>
+  <p class="page-meta">通过 RSS / Atom 阅读器订阅本站更新</p>
+</header>
+
+<div class="subscribe-grid">
+  <section class="subscribe-card">
+    <div class="subscribe-card-head">
+      <div>
+        <div class="subscribe-label">RSS 2.0</div>
+        <code class="subscribe-url"><%= rssUrl %></code>
+      </div>
+      <button class="subscribe-copy" type="button" data-copy="<%= rssUrl %>">复制链接</button>
+    </div>
+    <a class="subscribe-open" href="<%- url_for('rss.xml') %>" target="_blank" rel="noopener">打开 RSS 源 ↗</a>
+  </section>
+
+  <section class="subscribe-card">
+    <div class="subscribe-card-head">
+      <div>
+        <div class="subscribe-label">Atom 1.0</div>
+        <code class="subscribe-url"><%= atomUrl %></code>
+      </div>
+      <button class="subscribe-copy" type="button" data-copy="<%= atomUrl %>">复制链接</button>
+    </div>
+    <a class="subscribe-open" href="<%- url_for('atom.xml') %>" target="_blank" rel="noopener">打开 Atom 源 ↗</a>
+  </section>
+</div>
+
+<section class="subscribe-guide article-entry">
+  <h2>什么是 RSS</h2>
+  <p>RSS 是一种订阅网站更新的方式。你不需要注册账号，也不会收到推送提醒：把订阅地址添加到自己常用的阅读器后，这里发布的每一篇新文章都会自动出现在你的阅读列表中。</p>
+  <h2>如何订阅</h2>
+  <ol>
+    <li>复制上面的 RSS 或 Atom 订阅地址；</li>
+    <li>打开你习惯的阅读器（桌面端、移动端或网页版都可以，例如 Fluent Reader、NetNewsWire、Inoreader 等），选择“添加订阅源”并粘贴地址；</li>
+    <li>确认后即可开始阅读，后续更新会自动同步。</li>
+  </ol>
+  <p>RSS 与 Atom 两个地址包含相同内容，任选一个即可；如果阅读器没有特殊要求，优先使用 RSS 2.0。</p>
+</section>
+
+<section class="subscribe-recent">
+  <div class="section-divider"><span>Feed 最近收录</span></div>
+  <ul class="subscribe-post-list">
+    <% recentPosts.forEach(function (post) { %>
+      <li>
+        <a href="<%- url_for(post.path) %>">
+          <time><%= date(post.date, 'YYYY-MM-DD') %></time>
+          <span><%= post.title %></span>
+        </a>
+      </li>
+    <% }); %>
+  </ul>
+</section>

@@ -1,0 +1,90 @@
+<%
+  var posts = page.posts.toArray();
+  var current = page.current || 1;
+  var featured = (current === 1 && posts.length) ? posts[0] : null;
+  var rest = featured ? posts.slice(1) : posts;
+%>
+<header class="page-header index-header home-header">
+  <div class="eyebrow">WRITINGS</div>
+  <h1><%= current > 1 ? '文章 · 第 ' + current + ' 页' : '文章' %></h1>
+  <p class="page-meta">共 <%= site.posts.length %> 篇<% if (config.description) { %> · <%= config.description %><% } %></p>
+</header>
+
+<%
+  var announcements = (site.data.announcements || []).filter(function (item) {
+    return item && item.enable !== false && item.content;
+  });
+  announcements.sort(function (a, b) {
+    var pinDiff = (b.pin ? 1 : 0) - (a.pin ? 1 : 0);
+    if (pinDiff !== 0) return pinDiff;
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
+%>
+<% if (announcements.length) { %>
+  <div class="announcement-list" id="announcement-list">
+    <% announcements.forEach(function (item, i) {
+      var id = item.id || ('notice-' + i);
+      var level = item.level || 'info';
+      var levelText = level === 'important' ? '重要' : (level === 'update' ? '更新' : '公告');
+      var dateText = item.date instanceof Date ? item.date.toISOString().slice(0, 10) : item.date;
+    %>
+      <aside class="announcement announcement-<%= level %>" data-announcement-id="<%= id %>"<% if (item.expires) { %> data-expires="<%= item.expires instanceof Date ? item.expires.toISOString().slice(0, 10) : item.expires %>"<% } %>>
+        <div class="announcement-main">
+          <div class="announcement-head">
+            <span class="announcement-tag"><%= levelText %></span>
+            <% if (item.title) { %><strong class="announcement-title"><%= item.title %></strong><% } %>
+            <% if (dateText) { %><time class="announcement-date"><%= dateText %></time><% } %>
+          </div>
+          <div class="announcement-body"><%- item.content %></div>
+          <% if (item.link) { %>
+            <a class="announcement-link" href="<%= item.link %>"<% if (item.link.indexOf('http') === 0) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= item.link_text || '查看详情' %> →</a>
+          <% } %>
+        </div>
+        <% if (item.dismissible !== false) { %>
+          <button class="announcement-close" type="button" aria-label="关闭公告" title="关闭公告">×</button>
+        <% } %>
+      </aside>
+    <% }); %>
+  </div>
+<% } %>
+
+<% if (featured) { %>
+  <section class="home-featured">
+    <div class="eyebrow">FEATURED</div>
+    <h2 class="featured-title"><a href="<%- url_for(featured.path) %>"><%= featured.title %></a></h2>
+    <div class="article-info">
+      <span class="article-date"><%= date(featured.date, 'YYYY-MM-DD') %></span>
+      <%- partial('_partials/post/category', {post: featured}) %>
+      <span class="article-reading"><%= min2read(featured.content) %> 分钟阅读</span>
+    </div>
+    <p class="featured-summary"><%= plain_summary(featured, 230) %></p>
+    <a class="read-more" href="<%- url_for(featured.path) %>"><%= __('more') %></a>
+  </section>
+<% } %>
+
+<% if (rest.length) { %>
+  <% if (featured) { %>
+    <div class="section-divider"><span>更多文章</span></div>
+  <% } %>
+  <div class="post-list">
+    <% rest.forEach(function (post) { %>
+      <article class="post-list-item">
+        <h2 class="article-header">
+          <%- partial('_partials/post/title', {post: post}) %>
+        </h2>
+        <div class="article-info">
+          <a class="article-date" href="<%- url_for(post.path) %>"><%- partial('_partials/post/date', {post: post}) %></a>
+          <%- partial('_partials/post/category', {post: post}) %>
+          <%- partial('_partials/post/tag', {post: post}) %>
+          <span class="article-reading"><%= min2read(post.content) %> 分钟阅读</span>
+        </div>
+        <div class="article-summary">
+          <p><%= plain_summary(post, 130) %></p>
+        </div>
+        <a class="read-more" href="<%- url_for(post.path) %>"><%= __('more') %></a>
+      </article>
+    <% }); %>
+  </div>
+<% } %>
+
+<%- partial('_partials/pagination') %>

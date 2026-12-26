@@ -1,0 +1,61 @@
+# chan theme configuration（XuBuYuan17 fork）
+
+# site setting
+rss: # 站点未启用 atom 订阅，留空不输出
+favicon: /img/avatar.jpg
+
+# style setting
+default_theme: dark # light / dark，首次访问时的主题
+monochrome: false
+
+# view setting
+sidebar_position: left # 侧栏位置：left / right
+avatar: /img/avatar.jpg
+avatarLink: /about/
+maxContentWidth: 880px # 主内容列最大宽度，留空则不限制
+copyright: # 页脚版权文字，留空使用默认
+
+# 本地搜索（读取 hexo-generator-search 生成的 search.xml）
+search: true
+
+# sidebar navigator structure
+# 第一层列表为一组链接；第二层为具体链接；
+# 字符串 categories / tags / archives 渲染为可折叠的分类/标签/归档列表。
+nav:
+  -
+    -
+      name: 首页
+      url: /
+    -
+      name: 关于
+      url: /about/
+    -
+      name: 装备
+      url: /equipment/
+    -
+      name: 追番
+      url: /bangumi/
+    -
+      name: 订阅
+      url: /subscribe/
+  -
+    - categories
+    - tags
+    - archives
+  -
+    -
+      name: GitHub
+      url: https://github.com/XuBuYuan17
+
+# open graph
+twitter:
+google_plus:
+fb_admins:
+fb_app_id:
+
+# default creative commons
+# by / by-sa / by-nd / by-nc / by-nc-sa / by-nc-nd / none
+cc: by-nc-sa
+
+# PhotoSwipe 图库（当前主题版本未启用）
+fancybox: false

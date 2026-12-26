@@ -1,0 +1,39 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14171b">
+
+<%
+  var title = page.title;
+  if (is_archive()){
+    title = __('archive');
+    if (is_month()){
+      title += ': ' + page.year + '/' + page.month;
+    } else if (is_year()){
+      title += ': ' + page.year;
+    }
+  } else if (is_category()){
+    title = __('category') + ': ' + page.category;
+  } else if (is_tag()){
+    title = __('tag') + ': ' + page.tag;
+  }
+  var pageTitle = title ? title + ' | ' + config.title : config.title;
+%>
+
+<title><%= pageTitle %></title>
+
+<% if (page.description || config.description) { %>
+  <meta name="description" content="<%= page.description || config.description %>">
+<% } %>
+
+<link rel="canonical" href="<%- full_url_for(page.path || '') %>">
+
+<%- open_graph({title: pageTitle, description: page.description || config.description, twitter_id: theme.twitter, google_plus: theme.google_plus, fb_admins: theme.fb_admins, fb_app_id: theme.fb_app_id}) %>
+
+<link rel="alternate" type="application/rss+xml" title="<%= config.title %> · RSS" href="<%- full_url_for('rss.xml') %>">
+<link rel="alternate" type="application/atom+xml" title="<%= config.title %> · Atom" href="<%- full_url_for('atom.xml') %>">
+
+<% if (theme.favicon){ %>
+  <link rel="icon" href="<%- url_for(theme.favicon) %>">
+<% } %>
+
+<%- css('styles/chan') %>

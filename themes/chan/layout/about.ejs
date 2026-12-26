@@ -1,0 +1,50 @@
+<%
+  var postCount = site.posts.length;
+  var categoryCount = site.categories.length;
+  var tagCount = site.tags.length;
+  var wordCount = typeof totalcount === 'function' ? totalcount(site) : null;
+%>
+<header class="page-header index-header about-header">
+  <div class="eyebrow">ABOUT</div>
+  <h1><%= page.title || '关于' %></h1>
+</header>
+
+<section class="about-hero">
+  <div class="about-hero-main">
+    <% if (theme.avatar) { %>
+      <div class="about-avatar">
+        <img src="<%- url_for(theme.avatar) %>" alt="<%= config.author || config.title %>">
+      </div>
+    <% } %>
+    <div class="about-intro">
+      <div class="about-name"><%= config.author || config.title %></div>
+      <% if (config.description) { %>
+        <p class="about-tagline"><%= config.description %></p>
+      <% } %>
+    </div>
+  </div>
+  <div class="about-stats">
+    <div class="about-stat">
+      <strong><%= postCount %></strong>
+      <span>文章</span>
+    </div>
+    <div class="about-stat">
+      <strong><%= categoryCount %></strong>
+      <span>分类</span>
+    </div>
+    <div class="about-stat">
+      <strong><%= tagCount %></strong>
+      <span>标签</span>
+    </div>
+    <% if (wordCount) { %>
+      <div class="about-stat">
+        <strong><%= wordCount %></strong>
+        <span>总字数</span>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<article class="article article-type-about about-content article-entry">
+  <%- page.content %>
+</article>

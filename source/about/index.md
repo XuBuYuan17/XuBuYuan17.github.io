@@ -23,8 +23,8 @@ layout: about
 **青鸢之亭**是我的个人博客，用来存放这些零散的记录与思考。
 
 - **框架**：基于 [Hexo](https://hexo.io) 静态博客框架搭建
-- **主题**：使用 [anzhiyu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) 主题（并通过站点配置做了个人化调整）
-- **托管**：源码托管于 GitHub，由 GitHub Actions 自动构建，部署到自建 VPS（openresty 托管静态文件），域名 [blog.xubuyuan.top](https://blog.xubuyuan.top)
+- **主题**：基于 [chan](https://github.com/XuBuYuan17/hexo-theme-chan) 主题的个人定制版本，极简、克制的学术风格
+- **托管**：源码托管于 GitHub，由 GitHub Actions 自动构建并发布到 GitHub Pages，经 EdgeOne 加速，域名 [blog.xubuyuan.top](https://blog.xubuyuan.top)
 - **风格**：默认深色界面，希望阅读体验安静、专注
 
 站点内容如无特别说明，均采用[署名—非商业性使用—相同方式共享（CC BY-NC-SA 4.0）](https://creativecommons.org/licenses/by-nc-sa/4.0/)协议发布，转载请注明出处。

@@ -1,0 +1,19 @@
+<% if ((page.path || '').indexOf('bangumi') === 0) { %>
+  <header class="page-header index-header bangumi-header">
+    <div class="eyebrow">BANGUMI</div>
+    <h1><%= page.title || '追番列表' %></h1>
+    <p class="page-meta">追番与补番记录</p>
+  </header>
+  <div class="article-entry bangumi-entry">
+    <%- page.content %>
+  </div>
+<% } else { %>
+  <article class="article article-type-<%= page.layout || 'page' %>">
+    <% if (page.title) { %>
+      <h1 class="article-header"><%= page.title %></h1>
+    <% } %>
+    <div class="article-entry">
+      <%- page.content %>
+    </div>
+  </article>
+<% } %>

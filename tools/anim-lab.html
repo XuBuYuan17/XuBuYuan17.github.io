@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-mode="credits">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动画实验室 · 青鸢之亭</title>
+<style>
+  :root {
+    --bg: #14161a;
+    --surface: #1a1d21;
+    --surface-2: #22262b;
+    --fg: #cdd2ce;
+    --fg-strong: #eef0ed;
+    --muted: #828a85;
+    --border: #282c31;
+    --accent: #9fb6a9;
+    --accent-soft: rgba(159, 182, 169, 0.12);
+    --sidebar-bg: #111317;
+    --paper: #f4f1e8;
+    --ink: #22211f;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  html[data-theme="light"] {
+    --bg: #f7f6f2;
+    --surface: #fbfaf7;
+    --surface-2: #efeee8;
+    --fg: #2b2e2c;
+    --fg-strong: #1c1f1d;
+    --muted: #7b807b;
+    --border: #e2e0d8;
+    --accent: #3f5d4e;
+    --accent-soft: rgba(63, 93, 78, 0.1);
+    --sidebar-bg: #f1f0ea;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  body {
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .serif {
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong",
+      "SimSun", Georgia, "Times New Roman", serif;
+  }
+
+  /* ---------------- mock homepage backdrop ---------------- */
+
+  .mock-app {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .mock-sidebar {
+    flex: 0 0 280px;
+    display: flex;
+    flex-direction: column;
+    padding: 34px 24px 22px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+  }
+
+  .mock-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mock-brand img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--border);
+    background: var(--surface-2);
+  }
+
+  .mock-name {
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--fg-strong);
+  }
+
+  .mock-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .mock-nav {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .mock-nav span {
+    padding: 7px 12px;
+    border-left: 1.5px solid transparent;
+  }
+
+  .mock-nav .on {
+    color: var(--fg-strong);
+    border-left-color: var(--accent);
+  }
+
+  .mock-copy {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    opacity: 0.75;
+  }
+
+  .mock-main {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0 56px;
+  }
+
+  .mock-tools {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 26px 0 18px;
+  }
+
+  .mock-search {
+    width: 200px;
+    padding: 4px 2px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .mock-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .mock-content {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  .mock-eyebrow {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+  }
+
+  .mock-content h1 {
+    margin: 10px 0 0;
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--fg-strong);
+  }
+
+  .mock-meta {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .mock-announcement {
+    margin-top: 24px;
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    border-left: 2px solid #8aabc4;
+    border-radius: 3px;
+    background: var(--surface);
+    font-size: 13.5px;
+  }
+
+  .mock-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    margin-right: 6px;
+    border-radius: 2px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: #8aabc4;
+    background: rgba(138, 171, 196, 0.14);
+  }
+
+  .mock-date {
+    float: right;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .mock-featured {
+    margin-top: 28px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mock-featured h2 {
+    margin: 8px 0;
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--fg-strong);
+  }
+
+  .mock-featured p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .mock-list-item {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mock-list-item h3 {
+    margin: 0 0 6px;
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--fg-strong);
+  }
+
+  .mock-list-item p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .mock-read {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  /* ---------------- lab toolbar ---------------- */
+
+  .lab-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(20, 22, 26, 0.82);
+    color: #d7dcd8;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(12px);
+    opacity: 0.55;
+    transition: opacity 0.2s ease;
+    max-width: calc(100vw - 24px);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .lab-bar:hover,
+  .lab-bar:focus-within {
+    opacity: 1;
+  }
+
+  .lab-bar button {
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .lab-bar button:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .lab-bar button.active {
+    background: #9fb6a9;
+    color: #14161a;
+  }
+
+  .lab-bar .divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.16);
+    margin: 0 3px;
+  }
+
+  .lab-bar .lab-hint {
+    padding: 0 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* ---------------- stage ---------------- */
+
+  .stage {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+  }
+
+  .stage.playing {
+    display: block;
+  }
+
+  .anim {
+    position: absolute;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+  }
+
+  .anim.run {
+    display: block;
+  }
+
+  .grain {
+    position: absolute;
+    inset: -60%;
+    background-image: var(--grain);
+    background-size: 180px 180px;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    animation: grainShift 0.55s steps(5) infinite;
+  }
+
+  @keyframes grainShift {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-4%, 3%); }
+    40% { transform: translate(3%, -5%); }
+    60% { transform: translate(-2%, -3%); }
+    80% { transform: translate(4%, 2%); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* ---------- 1. 黑场字幕 ---------- */
+
+  .anim-credits {
+    background: #09090a;
+    color: #f1eee8;
+    --dur: 3600ms;
+  }
+
+  .anim-credits.run {
+    animation: creditsLayer var(--dur) linear both;
+  }
+
+  @keyframes creditsLayer {
+    0%, 82% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .credits-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .credits-kicker {
+    font-size: 10px;
+    letter-spacing: 0.42em;
+    text-indent: 0.42em;
+    color: rgba(241, 238, 232, 0.55);
+    opacity: 0;
+  }
+
+  .anim-credits.run .credits-kicker {
+    animation: creditsKicker 1s ease 0.35s both;
+  }
+
+  @keyframes creditsKicker {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .credits-title {
+    margin-top: 22px;
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    color: #f4f1eb;
+    opacity: 0;
+    filter: blur(6px);
+  }
+
+  .anim-credits.run .credits-title {
+    animation: creditsTitle 1.5s cubic-bezier(0.22, 0.7, 0.3, 1) 0.7s both;
+  }
+
+  @keyframes creditsTitle {
+    0% {
+      opacity: 0;
+      filter: blur(8px);
+      transform: scale(1.035);
+      letter-spacing: 0.44em;
+    }
+    55% { opacity: 1; }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1);
+      letter-spacing: 0.24em;
+    }
+  }
+
+  .credits-rule {
+    width: 0;
+    height: 1px;
+    margin: 22px 0 18px;
+    background: rgba(241, 238, 232, 0.32);
+  }
+
+  .anim-credits.run .credits-rule {
+    animation: creditsRule 1.1s cubic-bezier(0.22, 0.7, 0.3, 1) 1.35s both;
+  }
+
+  @keyframes creditsRule {
+    from { width: 0; }
+    to { width: 132px; }
+  }
+
+  .credits-desc {
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    color: rgba(241, 238, 232, 0.58);
+    opacity: 0;
+  }
+
+  .anim-credits.run .credits-desc {
+    animation: creditsDesc 1s ease 1.75s both;
+  }
+
+  @keyframes creditsDesc {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .credits-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 34px;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 40px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    color: rgba(241, 238, 232, 0.35);
+    opacity: 0;
+  }
+
+  .anim-credits.run .credits-foot {
+    animation: creditsDesc 0.9s ease 2s both;
+  }
+
+  /* ---------- 2. 留白排版逐行 ---------- */
+
+  .anim-editorial {
+    background: var(--bg);
+    color: var(--fg);
+    --dur: 3200ms;
+  }
+
+  .anim-editorial.run {
+    animation: editorialLayer var(--dur) cubic-bezier(0.22, 0.7, 0.3, 1) both;
+  }
+
+  @keyframes editorialLayer {
+    0%, 82% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(-18px); }
+  }
+
+  .ed-frame {
+    position: absolute;
+    inset: 28px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+  }
+
+  .ed-top,
+  .ed-bottom {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .ed-top {
+    top: 46px;
+    opacity: 0;
+  }
+
+  .anim-editorial.run .ed-top {
+    animation: edFade 0.7s ease 0.2s both;
+  }
+
+  .ed-bottom {
+    bottom: 46px;
+    opacity: 0;
+  }
+
+  .anim-editorial.run .ed-bottom {
+    animation: edFade 0.8s ease 1.9s both;
+  }
+
+  @keyframes edFade {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .ed-main {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 50%;
+    transform: translateY(-54%);
+  }
+
+  .ed-mask {
+    overflow: hidden;
+    padding: 0 0 0.08em;
+  }
+
+  .ed-title-line {
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: clamp(54px, 9.5vw, 112px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: 0.06em;
+    color: var(--fg-strong);
+    transform: translateY(112%);
+  }
+
+  .anim-editorial.run .ed-title-line {
+    animation: edRise 0.95s cubic-bezier(0.22, 0.7, 0.3, 1) 0.45s both;
+  }
+
+  @keyframes edRise {
+    from { transform: translateY(112%); }
+    to { transform: translateY(0); }
+  }
+
+  .ed-rule {
+    height: 1px;
+    margin: 26px 0 18px;
+    background: var(--border);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .anim-editorial.run .ed-rule {
+    animation: edRule 0.9s cubic-bezier(0.22, 0.7, 0.3, 1) 0.95s both;
+  }
+
+  @keyframes edRule {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  .ed-desc {
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: clamp(16px, 2vw, 22px);
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--fg);
+    transform: translateY(112%);
+  }
+
+  .anim-editorial.run .ed-desc {
+    animation: edRise 0.75s cubic-bezier(0.22, 0.7, 0.3, 1) 1.15s both;
+  }
+
+  .ed-meta-line {
+    margin-top: 18px;
+    font-size: 11.5px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    opacity: 0;
+  }
+
+  .anim-editorial.run .ed-meta-line {
+    animation: edFade 0.7s ease 1.55s both;
+  }
+
+  .ed-column-mark {
+    position: absolute;
+    top: 46px;
+    bottom: 46px;
+    left: 50%;
+    width: 1px;
+    background: var(--border);
+    opacity: 0;
+    transform: scaleY(0);
+    transform-origin: top center;
+  }
+
+  .anim-editorial.run .ed-column-mark {
+    animation: edColumn 0.9s cubic-bezier(0.22, 0.7, 0.3, 1) 0.35s both;
+  }
+
+  @keyframes edColumn {
+    from { opacity: 0; transform: scaleY(0); }
+    to { opacity: 0.65; transform: scaleY(1); }
+  }
+
+  /* ---------- 3. 胶片暗房 ---------- */
+
+  .anim-film {
+    background: #060607;
+    color: #f4f0e8;
+    --dur: 3400ms;
+  }
+
+  .anim-film.run {
+    animation: filmLayer var(--dur) linear both;
+  }
+
+  @keyframes filmLayer {
+    0%, 84% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .film-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 28%, rgba(0, 0, 0, 0.72) 100%);
+    pointer-events: none;
+  }
+
+  .film-leak {
+    position: absolute;
+    top: -30%;
+    right: -20%;
+    width: 70vw;
+    height: 130vh;
+    background: radial-gradient(ellipse at center, rgba(214, 133, 68, 0.32), rgba(214, 133, 68, 0.06) 45%, transparent 70%);
+    filter: blur(30px);
+    opacity: 0;
+    transform: translateX(18%);
+  }
+
+  .anim-film.run .film-leak {
+    animation: filmLeak 2.6s ease-in-out 0.2s both;
+  }
+
+  @keyframes filmLeak {
+    0% { opacity: 0; transform: translateX(18%) rotate(4deg); }
+    35% { opacity: 0.85; }
+    70% { opacity: 0.4; }
+    100% { opacity: 0; transform: translateX(-6%) rotate(4deg); }
+  }
+
+  .film-frame {
+    position: absolute;
+    inset: 9vh 10vw;
+    border: 1px solid rgba(244, 240, 232, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .film-frame::before,
+  .film-frame::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 1px solid rgba(244, 240, 232, 0.5);
+  }
+
+  .film-frame::before {
+    top: 10px;
+    left: 10px;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .film-frame::after {
+    right: 10px;
+    bottom: 10px;
+    border-left: none;
+    border-top: none;
+  }
+
+  .film-tc {
+    position: absolute;
+    top: 14px;
+    left: 20px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: rgba(244, 240, 232, 0.5);
+  }
+
+  .film-tc-dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #c96442;
+    vertical-align: 1px;
+    animation: recBlink 1s steps(1) infinite;
+  }
+
+  @keyframes recBlink {
+    0%, 55% { opacity: 1; }
+    56%, 100% { opacity: 0.2; }
+  }
+
+  .film-frame-no {
+    position: absolute;
+    right: 20px;
+    bottom: 14px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: rgba(244, 240, 232, 0.42);
+  }
+
+  .film-title {
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: clamp(36px, 6vw, 58px);
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    color: #f6f2ea;
+    opacity: 0;
+    filter: blur(12px) brightness(1.8);
+  }
+
+  .anim-film.run .film-title {
+    animation: filmDevelop 1.7s ease 0.55s both;
+  }
+
+  @keyframes filmDevelop {
+    0% { opacity: 0; filter: blur(12px) brightness(1.8); transform: scale(1.04); }
+    45% { opacity: 0.55; filter: blur(5px) brightness(1.25); }
+    100% { opacity: 1; filter: blur(0) brightness(1); transform: scale(1); }
+  }
+
+  .film-desc {
+    margin-top: 14px;
+    font-size: 11.5px;
+    letter-spacing: 0.26em;
+    text-indent: 0.26em;
+    color: rgba(244, 240, 232, 0.58);
+    opacity: 0;
+  }
+
+  .anim-film.run .film-desc {
+    animation: filmDesc 1s ease 1.9s both;
+  }
+
+  @keyframes filmDesc {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .anim-film .grain {
+    opacity: 0.24;
+  }
+
+  /* ---------- 4. 水墨落款 ---------- */
+
+  .anim-ink {
+    background: #f2eee4;
+    color: #22211f;
+    --dur: 3400ms;
+  }
+
+  .anim-ink::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 42%, rgba(255, 253, 247, 0.8), transparent 62%),
+      radial-gradient(ellipse at 20% 90%, rgba(196, 181, 154, 0.22), transparent 55%);
+    pointer-events: none;
+  }
+
+  .anim-ink.run {
+    animation: inkLayer var(--dur) linear both;
+  }
+
+  @keyframes inkLayer {
+    0%, 84% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .ink-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .ink-title {
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: clamp(38px, 6.5vw, 60px);
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+    color: #1e1d1b;
+    opacity: 0;
+    filter: blur(10px);
+  }
+
+  .anim-ink.run .ink-title {
+    animation: inkSpread 1.3s cubic-bezier(0.22, 0.7, 0.3, 1) 0.55s both;
+  }
+
+  @keyframes inkSpread {
+    0% { opacity: 0; filter: blur(12px); transform: scale(1.03); }
+    60% { opacity: 0.9; filter: blur(3px); }
+    100% { opacity: 1; filter: blur(0); transform: scale(1); }
+  }
+
+  .ink-brush {
+    width: min(300px, 62vw);
+    height: 34px;
+    margin: 8px 0 16px;
+    overflow: visible;
+  }
+
+  .ink-brush path {
+    fill: none;
+    stroke: #282724;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-dasharray: 620;
+    stroke-dashoffset: 620;
+  }
+
+  .anim-ink.run .ink-brush path {
+    animation: inkStroke 1.1s cubic-bezier(0.22, 0.7, 0.3, 1) 1.15s both;
+  }
+
+  @keyframes inkStroke {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .ink-desc {
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    color: #57544e;
+    opacity: 0;
+  }
+
+  .anim-ink.run .ink-desc {
+    animation: inkDesc 0.8s ease 1.9s both;
+  }
+
+  @keyframes inkDesc {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 0.9; transform: none; }
+  }
+
+  .ink-seal {
+    position: absolute;
+    right: 27%;
+    top: 58%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #a63f32;
+    border-radius: 3px;
+    background: #a63f32;
+    color: #f7f1e7;
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    font-size: 18px;
+    font-weight: 600;
+    opacity: 0;
+    transform: rotate(-4deg) scale(1.6);
+  }
+
+  .anim-ink.run .ink-seal {
+    animation: inkSeal 0.32s cubic-bezier(0.2, 1.2, 0.4, 1) 2.25s both;
+  }
+
+  @keyframes inkSeal {
+    0% { opacity: 0; transform: rotate(-4deg) scale(1.6); }
+    70% { opacity: 1; transform: rotate(-4deg) scale(0.94); }
+    100% { opacity: 0.92; transform: rotate(-4deg) scale(1); }
+  }
+
+  @media (max-width: 760px) {
+    .mock-sidebar { display: none; }
+    .mock-main { padding: 0 18px; }
+    .ed-top, .ed-bottom { left: 22px; right: 22px; font-size: 8.5px; letter-spacing: 0.1em; }
+    .ed-main { left: 22px; right: 22px; }
+    .ed-frame { inset: 14px; }
+    .film-frame { inset: 8vh 6vw; }
+    .lab-bar { bottom: 10px; }
+    .lab-hint { display: none; }
+    .ink-seal { right: 18%; top: 62%; width: 28px; height: 28px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mock-app">
+  <aside class="mock-sidebar">
+    <div class="mock-brand">
+      <img src="../source/img/avatar.jpg" alt="">
+      <div>
+        <div class="mock-name">青鸢之亭</div>
+        <div class="mock-sub">一个爱好开源的普通人的博客</div>
+      </div>
+    </div>
+    <div class="mock-nav">
+      <span class="on">首页</span>
+      <span>关于</span>
+      <span>装备</span>
+      <span>追番</span>
+      <span>分类 · 标签 · 归档</span>
+      <span>GitHub ↗</span>
+    </div>
+    <div class="mock-copy">© 2026 青鸢之亭</div>
+  </aside>
+  <main class="mock-main">
+    <div class="mock-tools">
+      <span class="mock-search">搜索文章...</span>
+      <span class="mock-toggle">☾</span>
+    </div>
+    <div class="mock-content">
+      <div class="mock-eyebrow">WRITINGS</div>
+      <h1>文章</h1>
+      <p class="mock-meta">共 12 篇 · 一个爱好开源的普通人的博客</p>
+      <div class="mock-announcement">
+        <span class="mock-tag">更新</span>站点改版预览中
+        <span class="mock-date">2026-12-26</span>
+      </div>
+      <div class="mock-featured">
+        <div class="mock-eyebrow">FEATURED</div>
+        <h2>博客折腾记：原子部署与休眠免疫工作流</h2>
+        <p>2026-12-09 · 技术 · 12 分钟阅读</p>
+      </div>
+      <div class="mock-list-item">
+        <h3>博客搬家：从 GitHub Pages 到自建 VPS</h3>
+        <p>上次《HEXO折腾日记》里我把博客从带后台的动态站换成了 Hexo……</p>
+        <span class="mock-read">阅读全文 →</span>
+      </div>
+      <div class="mock-list-item">
+        <h3>SQL 学习记录</h3>
+        <p>第一章：认识 SQL 本章目标：理解 SQL、RDBMS 等基本概念……</p>
+        <span class="mock-read">阅读全文 →</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="stage" id="stage">
+  <!-- 1. 黑场字幕 -->
+  <section class="anim anim-credits" data-anim="credits">
+    <div class="grain"></div>
+    <div class="credits-inner">
+      <div class="credits-kicker">A PERSONAL BLOG</div>
+      <div class="credits-title">青鸢之亭</div>
+      <div class="credits-rule"></div>
+      <div class="credits-desc">一个爱好开源的普通人的博客</div>
+    </div>
+    <div class="credits-foot">
+      <span>QINGYUAN PAVILION</span>
+      <span>OPENING SEQUENCE</span>
+    </div>
+  </section>
+
+  <!-- 2. 留白排版逐行 -->
+  <section class="anim anim-editorial" data-anim="editorial">
+    <div class="ed-frame"></div>
+    <div class="ed-column-mark"></div>
+    <div class="ed-top">
+      <span>QINGYUAN PAVILION</span>
+      <span>PERSONAL BLOG / NOTES &amp; ESSAYS</span>
+    </div>
+    <div class="ed-main">
+      <div class="ed-mask">
+        <div class="ed-title-line">青鸢之亭</div>
+      </div>
+      <div class="ed-rule"></div>
+      <div class="ed-mask">
+        <div class="ed-desc">一个爱好开源的普通人的博客</div>
+      </div>
+      <div class="ed-meta-line">技术笔记 · 工具心得 · 日常随想</div>
+    </div>
+    <div class="ed-bottom">
+      <span>QINGYUAN.PAVILION</span>
+      <span>SCROLL TO ENTER</span>
+    </div>
+  </section>
+
+  <!-- 3. 胶片暗房 -->
+  <section class="anim anim-film" data-anim="film">
+    <div class="film-leak"></div>
+    <div class="grain"></div>
+    <div class="film-vignette"></div>
+    <div class="film-frame">
+      <div class="film-tc"><span class="film-tc-dot"></span>REC 00:00:01</div>
+      <div class="film-title">青鸢之亭</div>
+      <div class="film-desc">一个爱好开源的普通人的博客</div>
+      <div class="film-frame-no">FRAME 01 / 24</div>
+    </div>
+  </section>
+
+  <!-- 4. 水墨落款 -->
+  <section class="anim anim-ink" data-anim="ink">
+    <div class="ink-wrap">
+      <div class="ink-title">青鸢之亭</div>
+      <svg class="ink-brush" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M18,26 C110,10 190,32 290,22 C390,12 480,30 582,20"/>
+      </svg>
+      <div class="ink-desc">一个爱好开源的普通人的博客</div>
+    </div>
+    <div class="ink-seal">鸢</div>
+  </section>
+</div>
+
+<div class="lab-bar" id="lab-bar">
+  <button type="button" data-mode="credits" class="active">1 黑场字幕</button>
+  <button type="button" data-mode="editorial">2 留白排版</button>
+  <button type="button" data-mode="film">3 胶片暗房</button>
+  <button type="button" data-mode="ink">4 水墨落款</button>
+  <span class="divider"></span>
+  <button type="button" id="replay">重播 (R)</button>
+  <button type="button" id="theme-toggle">亮 / 暗</button>
+  <span class="lab-hint">1–4 切换 · R 重播</span>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var anims = Array.prototype.slice.call(document.querySelectorAll('.anim'));
+  var modeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-mode]'));
+  var replayBtn = document.getElementById('replay');
+  var themeBtn = document.getElementById('theme-toggle');
+
+  var durations = {
+    credits: 3600,
+    editorial: 3200,
+    film: 3400,
+    ink: 3400
+  };
+
+  var currentMode = 'credits';
+  var timer = null;
+
+  function play(mode) {
+    if (!durations[mode]) mode = 'credits';
+    currentMode = mode;
+
+    modeButtons.forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+    });
+
+    clearTimeout(timer);
+    stage.classList.remove('playing');
+    anims.forEach(function (anim) {
+      anim.classList.remove('run');
+      anim.style.display = anim.getAttribute('data-anim') === mode ? 'block' : 'none';
+    });
+
+    // force reflow so CSS animations restart
+    void stage.offsetWidth;
+
+    stage.classList.add('playing');
+    anims.forEach(function (anim) {
+      if (anim.getAttribute('data-anim') === mode) anim.classList.add('run');
+    });
+
+    timer = setTimeout(function () {
+      stage.classList.remove('playing');
+    }, durations[mode]);
+  }
+
+  modeButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      play(btn.getAttribute('data-mode'));
+    });
+  });
+
+  replayBtn.addEventListener('click', function () {
+    play(currentMode);
+  });
+
+  themeBtn.addEventListener('click', function () {
+    var root = document.documentElement;
+    root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'r' || e.key === 'R' || e.key === ' ') {
+      e.preventDefault();
+      play(currentMode);
+    } else if (e.key >= '1' && e.key <= '4') {
+      var modes = ['credits', 'editorial', 'film', 'ink'];
+      play(modes[Number(e.key) - 1]);
+    }
+  });
+
+  play('credits');
+})();
+</script>
+</body>
+</html>
