@@ -1,6 +1,6 @@
 # RUNBOOK — 青鸢之亭
 
-本文档记录当前站点架构、日常操作、部署故障处理与重建步骤。旧的 VPS / openresty / rsync 发布链路已退出，历史说明已删除。
+本文档记录当前站点架构、日常操作、部署故障处理与重建步骤。
 
 ## 1. 架构总览
 
@@ -32,7 +32,7 @@ https://blog.xubuyuan.top/
 
 - **push 到 main 即生产发布**，没有撤销窗口；拿不准先在本地 `npx hexo clean; npx hexo generate` 验证。
 - GitHub Pages 使用官方 Actions 部署（`build_type: workflow`），**不要在仓库 Settings → Pages 绑定自定义域**，否则 `xubuyuan17.github.io` 会被 301 且与 EdgeOne 冲突。
-- 旧 VPS 上的站点不再随仓库更新，仅作为迁移过渡期的回退源保留（如仍在运行）。
+- 站点源站只有 GitHub Pages 一份；EdgeOne 只负责加速与缓存，不保存源文件。
 
 ## 2. 关键文件
 
@@ -113,7 +113,7 @@ blog publish
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| 自定义域名还是旧页面 / 旧主题 | EdgeOne 回源仍指向旧 VPS，或缓存未刷新 | 控制台把源站改为 `xubuyuan17.github.io`（HTTPS 443），回源 HOST 设为 `xubuyuan17.github.io`，然后刷新缓存 |
+| 自定义域名页面未更新 | EdgeOne 缓存未刷新 | 控制台刷新缓存，或配置 `EO_*` secrets 让工作流自动刷新 |
 | 自定义域名 404 | 回源 HOST 仍是加速域名，GitHub Pages 不识别 | 回源 HOST 改为 `xubuyuan17.github.io` |
 | 部署成功但域名没更新 | 未刷新 EdgeOne 缓存 | 控制台手动刷新，或配置 `EO_*` secrets 让工作流自动刷新 |
 | `github.io` 301 到自定义域名 | 在 Pages 设置里误绑了自定义域 | 清空 Settings → Pages → Custom domain |
@@ -132,7 +132,6 @@ blog publish
 ### 回滚
 
 - 代码回滚：`git revert <commit>` 后 push，触发一次新部署（禁止 force push）。
-- 域名回退：在 EdgeOne 把源站改回旧 VPS（若仍可用）；这是临时手段。
 
 ## 7. 首次部署 / 灾难恢复
 
@@ -141,7 +140,7 @@ blog publish
 1. 克隆仓库并 `npm ci`，确认 `npx hexo clean; npx hexo generate` 成功。
 2. GitHub 仓库 Settings → Pages：Source 选 **GitHub Actions**，Custom domain 留空。
 3. push `main`，确认 Build and Deploy 成功、`https://xubuyuan17.github.io/` 显示新站。
-4. EdgeOne：域名 `blog.xubuyuan.top`；DNS CNAME → `blog.xubuyuan.top.eo.dnse1.com`；源站 `xubuyuan17.github.io` HTTPS 443；回源 HOST `xubuyuan17.github.io`；证书由 EdgeOne/1Panel 体系维持。
+4. EdgeOne：域名 `blog.xubuyuan.top`；DNS CNAME → `blog.xubuyuan.top.eo.dnse1.com`；源站 `xubuyuan17.github.io` HTTPS 443；回源 HOST `xubuyuan17.github.io`；HTTPS 证书由 EdgeOne 自动管理。
 5. 按需配置 `EO_*` secrets。
 
 ## 8. 凭据与安全
