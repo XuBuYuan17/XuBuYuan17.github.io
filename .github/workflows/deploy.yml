@@ -8,19 +8,25 @@ on:
 
 # 排队不取消：正在部署的版本必须跑完，避免半成品状态
 concurrency:
-  group: deploy
+  group: pages
   cancel-in-progress: false
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     env:
-      VPS_HOST: ${{ secrets.VPS_HOST }}
-      VPS_USER: ${{ secrets.VPS_USER }}
-      SITE_ROOT: /opt/1panel/www/sites/blog/index
+      # 可选：配置后部署完自动刷新 EdgeOne 缓存；未配置时跳过该步骤
+      EO_ZONE_ID: ${{ secrets.EO_ZONE_ID }}
+      EO_SECRET_ID: ${{ secrets.EO_SECRET_ID }}
+      EO_SECRET_KEY: ${{ secrets.EO_SECRET_KEY }}
     steps:
       # action 全部 pin 到 commit SHA，杜绝浮动 tag 破坏性变更
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -36,38 +42,47 @@ jobs:
       - name: Build hexo
         run: npx hexo clean && npx hexo generate
 
-      - name: Package release
-        run: tar czf release.tar.gz -C public .
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
-      - name: Setup SSH agent
-        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
+          path: public
 
-      - name: Trust VPS host key
-        run: |
-          # 不再使用 StrictHostKeyChecking=no：keyscan 失败即中止部署
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          ssh-keyscan -p 22 -H "$VPS_HOST" > /tmp/hostkey 2>/dev/null
-          test -s /tmp/hostkey
-          cat /tmp/hostkey >> ~/.ssh/known_hosts
-          chmod 644 ~/.ssh/known_hosts
-          ssh -p 22 "$VPS_USER@$VPS_HOST" 'echo SSH-OK'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-      - name: Upload package and deploy script
+      - name: Purge EdgeOne cache
+        if: ${{ env.EO_ZONE_ID != '' && env.EO_SECRET_ID != '' && env.EO_SECRET_KEY != '' }}
+        continue-on-error: true
         run: |
-          scp -P 22 release.tar.gz "$VPS_USER@$VPS_HOST:~/release.tar.gz"
-          scp -P 22 deploy/remote-deploy.sh "$VPS_USER@$VPS_HOST:~/remote-deploy.sh"
+          python3 -m pip install --quiet tencentcloud-sdk-python-teo==3.1.228
+          python3 - <<'PY'
+          import os
+          from tencentcloud.common import credential
+          from tencentcloud.common.exception.tencent_cloud_sdk_exception import TencentCloudSDKException
+          from tencentcloud.teo.v20220901 import teo_client, models
 
-      - name: Atomic deploy with health check
-        run: |
-          ssh -p 22 "$VPS_USER@$VPS_HOST" \
-            "BLOG_SITE_ROOT='$SITE_ROOT' \
-             BLOG_HEALTH_URL='https://blog.xubuyuan.top/' \
-             BLOG_HEALTH_RESOLVE='blog.xubuyuan.top:443:127.0.0.1' \
-             bash ~/remote-deploy.sh deploy ~/release.tar.gz"
+          cred = credential.Credential(os.environ["EO_SECRET_ID"], os.environ["EO_SECRET_KEY"])
+          client = teo_client.TeoClient(cred, "")
+          req = models.CreatePurgeTaskRequest()
+          req.ZoneId = os.environ["EO_ZONE_ID"]
+          req.Type = "purge_prefix"
+          req.Method = "delete"
+          req.Targets = ["https://blog.xubuyuan.top/"]
+          try:
+              resp = client.CreatePurgeTask(req)
+              print("EdgeOne purge job:", resp.JobId)
+              if resp.FailedList:
+                  print("EdgeOne purge failed:", resp.FailedList)
+                  raise SystemExit(1)
+          except TencentCloudSDKException as e:
+              print("EdgeOne purge failed:", e)
+              raise SystemExit(1)
+          PY
 
       - name: External access verification
         run: |
-          # runner 侧公网验证；失败只告警不回滚（远程健康检查已兜底）
+          # 双入口公网验证：github.io 源站 + EdgeOne 加速域名
+          curl -fsS --retry 3 --max-time 15 -o /dev/null https://xubuyuan17.github.io/
           curl -fsS --retry 3 --max-time 15 -o /dev/null https://blog.xubuyuan.top/
